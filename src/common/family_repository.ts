@@ -1,9 +1,10 @@
 import { Family } from "./models/family";
 import { Student } from "./models/person";
+import { StoredFamily } from "./models/stored";
 
 export class FamilyRepository {
   static async getFamilyWithUniqueId(uniqueId: string) {
-    const family = await chrome.storage.local.get([uniqueId]);
+    const family = await chrome.storage.local.get<Record<string, StoredFamily>>([uniqueId]);
 
     if (Object.keys(family).length > 0) {
       console.log(`family_repository.ts: family with id ${uniqueId} found`, family[uniqueId]);
@@ -15,7 +16,7 @@ export class FamilyRepository {
   }
 
   static async getFamilies() {
-    const families = await chrome.storage.local.get(null);
+    const families = await chrome.storage.local.get<Record<string, StoredFamily>>(null);
     const newFamilies: Family[] = [];
     for (const key in families) {
       if (Object.hasOwn(families, key)) {
