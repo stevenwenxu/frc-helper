@@ -1,6 +1,6 @@
 export class OptionsRepository {
   static async getDisplayMode() {
-    const options = (await chrome.storage.sync.get("options"))?.options;
+    const options = (await chrome.storage.sync.get<{ options?: { displayMode?: string } }>("options"))?.options;
     return options?.displayMode || "tab";
   }
 
