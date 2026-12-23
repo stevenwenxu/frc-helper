@@ -1,5 +1,6 @@
 import { Parent, Student } from "./person";
 import { immerable } from "immer";
+import type { StoredFamily } from "./stored";
 
 export class Family {
   [immerable] = true;
@@ -42,5 +43,23 @@ export class Family {
 
   studentsInSameSchool(student: Student): Student[] {
     return this.students.filter(s => s.targetSchool === student.targetSchool);
+  }
+
+  toStored(): StoredFamily {
+    return {
+      uniqueId: this.uniqueId,
+      _visitDate: this._visitDate,
+      parents: this.parents.map(p => p.toStored()),
+      students: this.students.map(s => s.toStored()),
+    };
+  }
+
+  static fromStored(stored: StoredFamily): Family {
+    const family = new Family();
+    family.uniqueId = stored.uniqueId;
+    family.parents = stored.parents.map(p => Parent.fromStored(p));
+    family.students = stored.students.map(s => Student.fromStored(s));
+    family.visitDate = new Date(stored._visitDate);
+    return family;
   }
 }

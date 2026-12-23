@@ -5,6 +5,7 @@ import { LanguageCategory } from "./language_category";
 import { SchoolCategory } from "./school_category";
 import { StatusInCanada } from "./status_in_canada";
 import { immerable } from "immer";
+import type { StoredParent, StoredStudent } from "./stored";
 
 export abstract class Person {
   [immerable] = true;
@@ -42,6 +43,26 @@ export abstract class Person {
 export class Parent extends Person {
   email = "";
   parentNotes = "";
+
+  toStored(): StoredParent {
+    return {
+      firstName: this.firstName,
+      middleName: this.middleName,
+      lastName: this.lastName,
+      phone: this.phone,
+      address: this.address,
+      isAddressUnique: this.isAddressUnique,
+      completedSteps: this.completedSteps,
+      email: this.email,
+      parentNotes: this.parentNotes,
+    };
+  }
+
+  static fromStored(stored: StoredParent): Parent {
+    const parent = new Parent();
+    Object.assign(parent, stored);
+    return parent;
+  }
 }
 
 export class Student extends Person {
@@ -143,5 +164,53 @@ export class Student extends Person {
       startYear += 1;
     }
     return `${startYear}-${startYear + 1}`;
+  }
+
+  toStored(): StoredStudent {
+    return {
+      firstName: this.firstName,
+      middleName: this.middleName,
+      lastName: this.lastName,
+      phone: this.phone,
+      address: this.address,
+      isAddressUnique: this.isAddressUnique,
+      completedSteps: this.completedSteps,
+      dateOfBirth: this.dateOfBirth,
+      countryOfBirth: this.countryOfBirth,
+      studentNotes: this.studentNotes,
+      legalFirstName: this.legalFirstName,
+      legalMiddleName: this.legalMiddleName,
+      legalLastName: this.legalLastName,
+      gender: this.gender,
+      localId: this.localId,
+      originalOid: this.originalOid,
+      demographicsGrade: this.demographicsGrade,
+      homeLanguage: this.homeLanguage,
+      currentSchool: this.currentSchool,
+      transferSchool: this.transferSchool,
+      nextYearSchool: this.nextYearSchool,
+      statusInCanada: this.statusInCanada,
+      countryOfLastResidence: this.countryOfLastResidence,
+      dateOfEntryToCanada: this.dateOfEntryToCanada,
+      secondaryCourseRecommendations: this.secondaryCourseRecommendations,
+      languageCategory: this.languageCategory,
+      listeningStep: this.listeningStep,
+      speakingStep: this.speakingStep,
+      readingStep: this.readingStep,
+      writingStep: this.writingStep,
+      overallStep: this.overallStep,
+      educationComments: this.educationComments,
+      secondaryMathAssessment: this.secondaryMathAssessment?.toStored() ?? null,
+    };
+  }
+
+  static fromStored(stored: StoredStudent): Student {
+    const { secondaryMathAssessment, ...rest } = stored;
+    const student = new Student();
+    Object.assign(student, rest);
+    if (secondaryMathAssessment) {
+      student.secondaryMathAssessment = SecondaryMathAssessment.fromStored(secondaryMathAssessment);
+    }
+    return student;
   }
 }
