@@ -44,6 +44,6 @@
     "react": "^18.3.1",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^18.3.1",
-    "use-immer": "^0.9.0"
+    "use-immer": "^0.11.0"
   }
 }
